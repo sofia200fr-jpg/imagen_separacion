@@ -1,0 +1,67 @@
+# =============================================================================
+# scene_decomposer — config.yaml
+# Todo lo que se puede tocar sin tocar código vive acá.
+# =============================================================================
+
+paths:
+  input_root: "./input_root"     # contiene manifest.json + img_XXXX/original.*
+  output_root: "./output"        # se genera output_root/img_XXXX/...
+  models_dir: "./models"         # pesos descargados (yolo, lama, etc.)
+  cache_dir: "./cache"           # estado por etapa, para reanudar sin reprocesar
+
+image:
+  aspect_ratio: "16:9"           # asunción fija de v1 (PRD 1.1), no se valida ni corrige
+  # Resolución máxima de trabajo para detección/inpainting. Si la imagen de entrada
+  # es más grande, se reescala SOLO para procesar (más rápido, menos RAM); el recorte
+  # final de cada objeto se hace sobre esta resolución de trabajo.
+  max_working_dimension: 1280
+  accepted_formats: [".jpg", ".jpeg", ".png", ".webp"]
+
+models:
+  yolo_path: "yolo11n-seg.pt"
+  fastsam_path: "FastSAM-s.pt"
+  clip_model: "openai/clip-vit-base-patch32"
+  device: "cpu"
+
+pipeline:
+  yolo_confidence_threshold: 0.35
+  fastsam_confidence_threshold: 0.25
+  fastsam_iou_threshold: 0.7
+  max_background_ratio: 0.85
+  min_area_ratio: 0.001
+  filter_iou_threshold: 0.85
+  clip_enabled: true
+  similarity_threshold: 0.22
+  location_hint_weight: 0.08
+  merge_enabled: true
+  merge_distance_pct: 0.10
+
+inpainting:
+  # "opencv" = rápido (segundos), calidad razonable para fondos simples/texturas.
+  # "lama"   = mejor calidad, más pesado; si falla la carga (sin internet/RAM),
+  #            el pipeline cae automáticamente a "opencv" y lo deja registrado
+  #            en report.json.
+  backend: "opencv"
+  opencv_method: "telea"     # "telea" | "ns"
+  opencv_dilate_px: 6        # dilata un poco la máscara antes de inpaint (evita halos)
+  lama_model: "big-lama"
+
+# Orden de capas por profundidad real (parallax fino). Opcional y caro en tiempo.
+depth:
+  enabled: false
+  model: "depth-anything/Depth-Anything-V2-Small-hf"
+
+ordering:
+  use_prompt_hints: true     # si hay scene_hints.json, se usa como fuente primaria de z-index
+  fallback: "heuristic"      # heuristic = tamaño + posición vertical
+
+report:
+  save_report: true
+  save_scene_hints: true
+
+resume:
+  enabled: true               # no reprocesa una imagen cuyo cache de etapas ya está completo
+
+logging:
+  level: "INFO"               # DEBUG | INFO | WARNING | ERROR
+  log_file: null               # null = solo consola; o ruta a archivo .log

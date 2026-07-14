@@ -1,0 +1,37 @@
+# ============================================================================
+# scene_decomposer — dependencias
+#
+# NUCLEO (obligatorio para el modo rapido por defecto: YOLO11-seg + OpenCV
+# inpainting + heuristica/prompt hints de z-index):
+# ============================================================================
+ultralytics>=8.3.0
+opencv-python-headless>=4.9.0
+Pillow>=10.0.0
+numpy>=1.26.0
+PyYAML>=6.0
+
+# Requerido para CLIP-based labeling en la arquitectura v2.
+# Si no lo instalas y `pipeline.clip_enabled` está activo, el pipeline
+# degradará esa etapa con advertencia en report.json.
+transformers>=5.0.0
+huggingface-hub>=1.23.0
+
+# ============================================================================
+# OPCIONALES — solo si activas el modo correspondiente en config.yaml.
+# Si no los instalas, el pipeline degrada automaticamente (WARNING en
+# report.json), nunca se rompe.
+# ============================================================================
+
+# detection.text_guided.enabled: true  (OWLv2, deteccion guiada por prompt)
+# transformers>=4.40.0
+# torch>=2.2.0          # ya viene como dependencia de ultralytics
+
+# inpainting.backend: "lama"  (mejor calidad de fondo, mas pesado)
+# simple-lama-inpainting>=0.1.2
+
+# depth.enabled: true  (Depth Anything V2, parallax fino)
+# transformers>=4.40.0  # (mismo paquete que text_guided)
+
+# segmentation.sam2_refine.enabled: true  (refinamiento de bordes)
+# El paquete `sam2` no esta en PyPI de forma estandar; instalar desde:
+# https://github.com/facebookresearch/sam2 (pip install -e . tras clonar)

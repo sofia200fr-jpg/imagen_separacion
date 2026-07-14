@@ -1,0 +1,52 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environment
+.env
+.venv/
+venv/
+ENV/
+env/
+
+# IDEs
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# Distribution / packaging
+build/
+dist/
+*.egg-info/
+.eggs/
+*.egg
+
+# Logs and databases
+*.log
+*.sqlite3
+*.db
+
+# Cache
+.cache/
+.pytest_cache/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Output and temporary data
+output/
+cache/
+
+# Model weights and large artifacts
+*.pt
+*.pth
+
+# Hugging Face cache
+transformers_cache/
+cache/huggingface/
+
+# Notebook checkpoints
+.ipynb_checkpoints/
